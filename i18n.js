@@ -1,8 +1,13 @@
 // i18n Handler - Manages language switching and DOM updates
 class I18n {
   constructor() {
-    this.currentLang = localStorage.getItem('budgetable-lang') || 'en';
-    this.supportedLangs = ['en', 'es', 'fr', 'de', 'zh'];
+    this.supportedLangs = ['en', 'vi', 'id', 'es', 'fr', 'de', 'zh'];
+    // ?lang=vi in the link wins (store listings link one language each), then
+    // the choice saved on this browser, then the browser's own language.
+    const fromUrl = new URLSearchParams(window.location.search).get('lang');
+    const fromBrowser = (navigator.language || 'en').slice(0, 2).toLowerCase();
+    this.currentLang = [fromUrl, localStorage.getItem('budgetable-lang'), fromBrowser === 'in' ? 'id' : fromBrowser]
+      .find(l => l && this.supportedLangs.includes(l)) || 'en';
     this.init();
   }
 
@@ -35,6 +40,12 @@ class I18n {
     }
   }
 
+  // Pages with translated lists listen for this to refill them.
+  notifyChange() {
+    document.documentElement.lang = this.currentLang;
+    document.dispatchEvent(new CustomEvent('i18n:changed', { detail: this.currentLang }));
+  }
+
   updatePage() {
     // Update all elements with data-i18n attribute
     document.querySelectorAll('[data-i18n]').forEach(el => {
@@ -62,6 +73,7 @@ class I18n {
 
     // Update active link
     this.updateActiveNav();
+    this.notifyChange();
   }
 
   setupLanguageSwitcher() {
@@ -112,6 +124,8 @@ class I18n {
   getLanguageName(lang) {
     const names = {
       en: '🇬🇧 English',
+      vi: '🇻🇳 Tiếng Việt',
+      id: '🇮🇩 Bahasa Indonesia',
       es: '🇪🇸 Español',
       fr: '🇫🇷 Français',
       de: '🇩🇪 Deutsch',

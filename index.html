@@ -437,6 +437,16 @@
         </section>
 
         <section class="section">
+          <h3 data-i18n="notifTitle"></h3>
+          <p data-i18n="notifText"></p>
+        </section>
+
+        <section class="section">
+          <h3 data-i18n="receiptTitle"></h3>
+          <p data-i18n="receiptText"></p>
+        </section>
+
+        <section class="section">
           <h3 data-i18n="userRights"></h3>
           <ul id="userRights-list"></ul>
         </section>
@@ -489,24 +499,28 @@
   </main>
 
   <script>
-    // Populate list items after i18n is initialized
-    document.addEventListener('DOMContentLoaded', () => {
-      setTimeout(() => {
-        const lists = {
-          'dataCollection-list': 'dataCollectionItems',
-          'dataStorage-list': 'dataStorageItems',
-          'userRights-list': 'userRightsItems',
-          'license-list': 'licenseItems',
-          'aiProviders-list': 'aiProvidersList'
-        };
-
-        for (const [id, key] of Object.entries(lists)) {
-          const list = document.getElementById(id);
-          const items = window.i18n.getArray(key);
-          list.innerHTML = items.map(item => `<li>${item}</li>`).join('');
-        }
-      }, 100);
-    });
+    // Fill the translated lists now and again whenever the language changes.
+    const lists = {
+      'dataCollection-list': 'dataCollectionItems',
+      'dataStorage-list': 'dataStorageItems',
+      'userRights-list': 'userRightsItems',
+      'license-list': 'licenseItems',
+      'aiProviders-list': 'aiProvidersList'
+    };
+    function fillLists() {
+      if (!window.i18n) return;
+      for (const [id, key] of Object.entries(lists)) {
+        const list = document.getElementById(id);
+        if (!list) continue;
+        list.replaceChildren(...window.i18n.getArray(key).map(item => {
+          const li = document.createElement('li');
+          li.textContent = item;
+          return li;
+        }));
+      }
+    }
+    document.addEventListener('i18n:changed', fillLists);
+    document.addEventListener('DOMContentLoaded', () => setTimeout(fillLists, 0));
   </script>
 </body>
 </html>
